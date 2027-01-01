@@ -131,11 +131,12 @@
     var s = chart.solarTerm
       ? 'Last solar term before birth: ' + esc(chart.solarTerm.name) + ' (' + esc(chart.solarTerm.date) + ' ' + esc(chart.solarTerm.time) + ' standard time)'
       : '';
-    var lunarMonth = chart.lunar.month < 0 ? 'leap ' + Math.abs(chart.lunar.month) : chart.lunar.month;
+    var lunarMonth = Math.abs(chart.lunar.month);
+    var lunarText = chart.lunar.year + '-' + pad2(lunarMonth) + '-' + pad2(chart.lunar.day) + (chart.lunar.month < 0 ? ' (leap month)' : '');
     return '<section class="panel section reveal" aria-labelledby="pillars-title">' +
       '<p class="kicker">Four Pillars · 사주팔자</p>' +
       '<h3 id="pillars-title">Your birth chart</h3>' +
-      '<p class="section-sub">Solar ' + esc(chart.solarDate) + ' · Lunar ' + esc(chart.lunar.year + '-' + pad2(lunarMonth) + '-' + pad2(chart.lunar.day)) + (s ? ' · ' + s : '') + '</p>' +
+      '<p class="section-sub">Solar ' + esc(chart.solarDate) + ' · Lunar ' + esc(lunarText) + (s ? ' · ' + s : '') + '</p>' +
       '<div class="pillars" role="list">' +
       pillarCard('year', 'Year', chart.pillars.year, chart.tenGods.year) +
       pillarCard('month', 'Month', chart.pillars.month, chart.tenGods.month) +
@@ -213,7 +214,7 @@
       '<h3 id="elements-title">Your element balance</h3>' +
       '<p class="section-sub">Weighted from all four pillars (month branch = season, weighted 1.5×). ★ marks your Day Master element.</p>' +
       rows +
-      '<p class="el-note"><strong>' + esc(cap(e.strongest)) + '</strong> leads your chart at ' + esc(String(e.percents[e.strongest])) + '%, while <strong>' + esc(e.weakest) + '</strong> sits at ' + esc(String(e.percents[e.weakest])) + '%. Your Day Master is ' + esc(dmMeta.roman) + ' (' + esc(chart.dayMaster.label) + ') with ' + esc(String(e.support)) + '% elemental support — <strong>' + esc(e.strength) + '</strong>. ' + esc(strengthLine) + '</p>' +
+      '<p class="el-note"><strong>' + esc(cap(e.strongest)) + '</strong> leads your chart at ' + esc(String(e.percents[e.strongest])) + '%, while <strong>' + esc(cap(e.weakest)) + '</strong> sits at ' + esc(String(e.percents[e.weakest])) + '%. Your Day Master is <strong>' + esc(chart.dayMaster.label) + '</strong> (' + esc(chart.dayMaster.hanja) + ' ' + esc(chart.dayMaster.roman) + ') with ' + esc(String(e.support)) + '% elemental support — <strong>' + esc(e.strength) + '</strong>. ' + esc(strengthLine) + '</p>' +
       '</section>';
   }
 
@@ -354,6 +355,7 @@
     state.shareUrl = SITE_BASE + '?d=' + state.dateStr + (state.timeStr ? '&t=' + state.timeStr.replace(':', '') : '');
     state.copyText = buildShareText(chart);
     state.xText = buildXText(chart);
+    window.__kSajuShare = { copyText: state.copyText, xText: state.xText, url: state.shareUrl };
 
     var inner = $('result-inner');
     inner.innerHTML =
