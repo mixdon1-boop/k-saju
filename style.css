@@ -1155,3 +1155,15 @@ a:focus-visible {
   .dm-card, .idols-card { background: var(--paper); }
   .dm-glyph, .idol__mark { background: var(--el-color, var(--navy-2)); }
 }
+
+/* Printing / Save as PDF: keep the colour design */
+@media print {
+  html, body, * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body { background: var(--cream); }
+  .reveal { animation: none; }
+  .panel, .cta, .idol, .pillar, .dm-block { break-inside: avoid; }
+  .site-header .brand__tag { display: none; }
+}
