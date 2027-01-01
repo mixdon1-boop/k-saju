@@ -14,13 +14,24 @@
 <body>
   <div class="row">
     <div>
-      <div class="phone"><iframe src="../index.html" title="Landing page at 390px width"></iframe></div>
+      <div class="phone"><iframe id="fr-landing" src="../index.html" title="Landing page at 390px width"></iframe></div>
       <div class="cap">Landing — 390 × 844</div>
     </div>
     <div>
-      <div class="phone"><iframe src="../index.html?d=1995-10-13" title="Result page at 390px width"></iframe></div>
+      <div class="phone"><iframe id="fr-result" src="../index.html?d=1995-10-13" title="Result page at 390px width"></iframe></div>
       <div class="cap">Result (1995-10-13) — 390 × 844</div>
     </div>
   </div>
+  <script>
+    // QA helper only: bring the result card into the 390px frame (same-origin iframe).
+    document.getElementById('fr-result').addEventListener('load', function () {
+      try {
+        var doc = this.contentDocument;
+        doc.documentElement.style.scrollBehavior = 'auto';
+        var target = doc.getElementById('result');
+        if (target) { target.scrollIntoView(); }
+      } catch (e) {}
+    });
+  </script>
 </body>
 </html>
