@@ -1,0 +1,56 @@
+# 🔮 FablePocket K-Saju
+
+**Your Korean birth chart, decoded for the modern you.**
+
+A free, static, mobile-first Korean **saju (Four Pillars, 사주팔자)** web app in plain English.
+Enter a solar birth date (and optional birth time) to get:
+
+- **Four Pillars** (년·월·일·시주) with heavenly stems, earthly branches and ten gods
+- **Day Master** — one of 10 Heavenly Stems, each with an MBTI-style archetype, strengths, love style and watch-outs
+- **Five Elements balance** — weighted Wood / Fire / Earth / Metal / Water bars with a simple support read
+- **2027 Year Vibe** — 丁未 *Ding-Wei*, the **Fire Sheep** year, read as your personal ten god
+- **✨ K-Pop Idols Who Share Your Day Master** — a fan-made match against 40 idols whose birth dates come from official artist profiles
+- **Share** — copy your result, share a link, or post to X
+- A **$7 deep-dive reading** CTA (coming soon)
+
+> For entertainment & self-reflection purposes only. K-Pop idol matching is an unofficial fan-made birth-chart match for entertainment only; not affiliated with or endorsed by any artist or agency. No artist photos, portraits or logos are used.
+
+## Accuracy
+
+- Powered by [`lunar-javascript`](https://github.com/6tail/lunar-javascript) v1.8.3 (MIT), bundled in `vendor/lunar.js` — no CDN, no network calls at runtime.
+- **Year and Month pillars switch at the 24 solar terms** (Lichun 立春 starts the saju year; each Jie 節 starts a month), computed astronomically rather than on January 1st.
+  - e.g. 2027-02-03 → 丙午 (Fire Horse year), 2027-02-04 after Lichun (09:46 standard time) → **丁未 (Fire Sheep)**, 2027-02-05 → 丁未.
+  - **2027 = 丁未 Ding-Wei, Year of the Fire Sheep** (first since 1967).
+- **Late Zi hour (23:00–23:59)** counts toward the next day's pillar (traditional convention, `setSect(1)`).
+- Solar-term clock times come from the library and follow its standard-time reference; births within roughly an hour of a solar-term moment may shift one pillar. True solar time / longitude correction is not applied.
+- **K-pop idols are matched by birth date only** (Day Master, and the exact Day Pillar when it lines up). Idol birth times are not public, so the Hour Pillar is not compared; idol pillars are computed at runtime with the same engine — none are hard-coded.
+- Roster covers all 10 Day Masters, so every birthday gets at least one match.
+
+## Structure
+
+```
+index.html          single page
+style.css           pastel cream / deep navy / gold design system
+js/saju.js          Four Pillars engine wrapper, ten gods, five elements
+js/data.js          Day Master editorial content + idol roster + sources
+js/app.js           UI, rendering, share, deep links (?d=YYYY-MM-DD&t=HHMM)
+vendor/lunar.js     lunar-javascript v1.8.3 (MIT)
+assets/             mascot, favicon, OG share image
+tests/run_tests.py  engine tests (quickjs) — 54 checks
+```
+
+## Testing
+
+```bash
+python3 tests/run_tests.py
+```
+
+Covers known charts (`1990-10-13` → 庚午 丙戌 辛亥), Lichun/solar-term boundaries (`2027-01-01`, `2027-02-03` vs `2027-02-04` vs `2027-02-05`), the late-Zi convention, the day pillar against an independent Julian-day formula on 200 dates, ten gods against the library on 360 positions, five-element arithmetic, all ten Day Masters' 2027 ten gods, and idol day-master coverage.
+
+## Deploying
+
+GitHub Pages serves `main` branch `/` directly — push and it is live at <https://mixdon1-boop.github.io/k-saju/>.
+
+---
+
+Created by **FablePocket Studio**.

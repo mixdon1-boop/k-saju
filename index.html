@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FablePocket K-Saju — Your Korean Birth Chart, Decoded</title>
+<meta name="description" content="Free Korean saju (Four Pillars) reading in plain English: your Day Master, five-element balance, 2027 Fire Sheep forecast, and the K-pop idols who share your Day Master. Created by FablePocket Studio.">
+<meta name="theme-color" content="#f6efe1">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FablePocket K-Saju">
+<meta property="og:title" content="FablePocket K-Saju — Your Korean Birth Chart, Decoded">
+<meta property="og:description" content="Your Day Master, five-element balance, 2027 Fire Sheep forecast — and the K-pop idols who share your Day Master. Free, in plain English.">
+<meta property="og:url" content="https://mixdon1-boop.github.io/k-saju/">
+<meta property="og:image" content="https://mixdon1-boop.github.io/k-saju/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FablePocket K-Saju — Your Korean Birth Chart, Decoded">
+<meta name="twitter:description" content="Your Day Master, five-element balance, 2027 Fire Sheep forecast — and the K-pop idols who share your Day Master.">
+<meta name="twitter:image" content="https://mixdon1-boop.github.io/k-saju/assets/og-image.png">
+
+<link rel="stylesheet" href="style.css">
+<script>
+  window.__kSajuErrors = [];
+  window.addEventListener('error', function (e) { window.__kSajuErrors.push(String((e && e.message) || e)); });
+</script>
+</head>
+<body>
+
+<header class="wrap site-header">
+  <a class="brand" href="./" aria-label="FablePocket K-Saju home">
+    <img class="brand__mascot" src="assets/mascot-puffer.png" alt="" width="42" height="42">
+    <span class="brand__name">FablePocket <em>K-Saju</em></span>
+  </a>
+  <span class="brand__tag">Created by FablePocket Studio</span>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="eyebrow">Korean Four Pillars · 사주팔자</p>
+    <h1 id="hero-title">Your Korean birth chart, <span class="hl">decoded</span> for the modern you.</h1>
+    <p class="lede">Enter your birthday to reveal your <strong>Day Master</strong>, your five-element balance, your <strong>2027 Fire Sheep</strong> forecast — and the K-pop idols who share your chart energy.</p>
+    <div class="hero__chips" aria-hidden="true">
+      <span class="chip">☀️ Accurate 24-solar-term engine</span>
+      <span class="chip">🔮 Day Master archetype</span>
+      <span class="chip">✨ K-pop idol match</span>
+      <span class="chip">🐑 2027: Fire Sheep</span>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="panel form-panel" aria-labelledby="form-title">
+    <h2 id="form-title" class="sr-only" style="position:absolute;left:-9999px;">Enter your birth details</h2>
+    <form id="saju-form" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="birth-date">Birth date (solar calendar)</label>
+          <input type="date" id="birth-date" name="birth-date" min="1900-01-01" required autocomplete="bday">
+        </div>
+        <div class="field">
+          <label for="birth-time">Birth time <span aria-hidden="true">(optional)</span></label>
+          <input type="time" id="birth-time" name="birth-time" aria-describedby="time-hint">
+        </div>
+      </div>
+      <label class="check" for="no-time">
+        <input type="checkbox" id="no-time" name="no-time">
+        <span>I don’t know my birth time</span>
+      </label>
+      <p id="time-hint" class="form-note" style="margin:-10px 0 14px;text-align:left;">Your birth time adds the fourth pillar (Hour Pillar). Without it we read the Year, Month and Day pillars — still accurate for your Day Master.</p>
+      <button type="submit" class="btn btn--primary" id="reveal-btn">Reveal my K-Saju ✨</button>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <p class="form-note">24 solar terms (Lichun = start of the saju year). No sign-up, no server — the whole calculation runs in your browser.</p>
+      <p class="form-note"><button type="button" class="share-btn btn--small" id="sample-btn" style="display:inline-flex;margin-top:6px;">Try a sample birthday →</button></p>
+    </form>
+  </section>
+
+  <!-- Result (rendered by app.js) -->
+  <section id="result" class="result" aria-live="polite" hidden>
+    <div class="result__inner" id="result-inner"></div>
+  </section>
+
+  <!-- Paid deep-dive CTA -->
+  <section class="cta" id="reading" aria-labelledby="cta-title">
+    <span class="cta__badge">Coming soon · $7</span>
+    <h2 id="cta-title">The Full <span>2027 &amp; Love</span> Reading</h2>
+    <p class="cta__lede">Your free chart is the headline. The full PDF reading goes line by line through your year ahead and your love pattern.</p>
+    <ul>
+      <li>Month-by-month 2027 Fire Sheep timeline — the months that matter for you</li>
+      <li>Deep-dive love &amp; compatibility patterns for your Day Master</li>
+      <li>All four pillars explained in plain English, with your elemental remedy list</li>
+      <li>Instant PDF download — no subscription</li>
+    </ul>
+    <div class="cta__actions">
+      <a class="btn btn--primary" href="https://mixdon3.gumroad.com/" target="_blank" rel="noopener">Explore FablePocket Studio on Gumroad</a>
+      <a class="btn btn--ghost" href="https://ko-fi.com/fablepocketstudio/shop" target="_blank" rel="noopener">Visit our Ko-fi shop</a>
+    </div>
+    <p class="cta__fine">The $7 deep-dive PDF is not on sale yet — these buttons open FablePocket Studio’s existing shops, so there is nothing to buy and no broken link.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-brand"><img src="assets/mascot-puffer.png" alt="" width="26" height="26"> FablePocket Studio</div>
+    <p class="disclaimer">FablePocket K-Saju is <strong>for entertainment &amp; self-reflection purposes only</strong>. It is not medical, financial, legal or psychological advice.</p>
+    <p class="disclaimer">K-Pop idol matching is an <strong>unofficial fan-made birth-chart match for entertainment only; not affiliated with or endorsed by any artist or agency.</strong> All artist names, stage names and group names are used for identification only and belong to their respective owners. No artist photos, portraits or logos are used.</p>
+    <p>Calculated with 24 solar terms (Lichun-year) · Based on public calendar dates · Created by FablePocket Studio · © 2027</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="text-align:center;padding:20px;">FablePocket K-Saju needs JavaScript to calculate your chart.</p>
+</noscript>
+
+<script src="vendor/lunar.js"></script>
+<script src="js/saju.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
