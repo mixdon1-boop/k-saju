@@ -289,9 +289,9 @@ a:focus-visible {
 }
 
 .btn--ghost {
-  color: var(--navy);
-  background: rgba(255, 253, 248, 0.12);
-  border: 1px solid rgba(241, 226, 176, 0.45);
+  color: #f6e9bf;
+  background: rgba(255, 253, 248, 0.08);
+  border: 1px solid rgba(241, 226, 176, 0.5);
 }
 
 .btn--ghost-light {
