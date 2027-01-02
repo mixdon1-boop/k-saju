@@ -12,7 +12,7 @@ Enter a solar birth date (and optional birth time) to get:
 - **✨ K-Pop Idols Who Share Your Day Master** — a fan-made match against 40 idols whose birth dates come from official artist profiles
 - **Share** — copy your result, share a link, or post to X. The share text carries only your Day Master, your K-pop idol match and the clean app URL — never your birth date or birth time.
 - **Privacy by design** — the whole calculation runs in your browser (no server calls). The address bar stays at the clean app URL: birth date/time are never written into a query string or hash, and any incoming `?…` or `#…` is wiped on load.
-- A **$7 deep-dive reading** CTA (coming soon)
+- A **$2.50 deep-dive reading** CTA — the personalized PDF is live on Gumroad: <https://mixdon3.gumroad.com/l/fablepocket-k-saju-2027-love-reading> (buyer sends birth details after checkout; PDF arrives by email within 48 hours)
 
 > For entertainment & self-reflection purposes only. K-Pop idol matching is an unofficial fan-made birth-chart match for entertainment only; not affiliated with or endorsed by any artist or agency. No artist photos, portraits or logos are used.
 
@@ -36,8 +36,8 @@ js/saju.js          Four Pillars engine wrapper, ten gods, five elements
 js/data.js          Day Master editorial content + idol roster + sources
 js/app.js           UI, rendering, share (clean app URL only — no birth data in address bar or links)
 vendor/lunar.js     lunar-javascript v1.8.3 (MIT)
-assets/             mascot, favicon, OG share image
-tests/run_tests.py  engine + privacy tests (quickjs) — 78 checks
+assets/             mascot, favicon, OG share image, Gumroad cover (1280×720) + thumbnail (900×900)
+tests/run_tests.py  engine + privacy + CTA tests (quickjs) — 106 checks
 ```
 
 ## Testing
@@ -46,7 +46,7 @@ tests/run_tests.py  engine + privacy tests (quickjs) — 78 checks
 python3 tests/run_tests.py
 ```
 
-Covers known charts (`1990-10-13` → 庚午 丙戌 辛亥), Lichun/solar-term boundaries (`2027-01-01`, `2027-02-03` vs `2027-02-04` vs `2027-02-05`), the late-Zi convention, the day pillar against an independent Julian-day formula on 200 dates, ten gods against the library on 360 positions, five-element arithmetic, all ten Day Masters' 2027 ten gods, idol day-master coverage, and privacy: the address bar is always cleaned to the path, and the share / X texts (with and without birth time) contain no birth date or birth time — only the Day Master, the idol match and `https://mixdon1-boop.github.io/k-saju/`.
+Covers known charts (`1990-10-13` → 庚午 丙戌 辛亥), Lichun/solar-term boundaries (`2027-01-01`, `2027-02-03` vs `2027-02-04` vs `2027-02-05`), the late-Zi convention, the day pillar against an independent Julian-day formula on 200 dates, ten gods against the library on 360 positions, five-element arithmetic, all ten Day Masters' 2027 ten gods, idol day-master coverage, the paid CTA (live Gumroad product URL at $2.50, no leftover "coming soon" / $7 copy), and privacy: the address bar is always cleaned to the path, and the share / X texts (with and without birth time) contain no birth date or birth time — only the Day Master, the idol match and `https://mixdon1-boop.github.io/k-saju/`.
 
 ## Deploying
 

@@ -1181,7 +1181,7 @@ a:focus-visible {
   .share-row { grid-template-columns: repeat(3, 1fr); }
   .year-do { grid-template-columns: 1fr 1fr; }
   .cta { padding: 30px 28px; }
-  .cta__actions { grid-template-columns: 1fr 1fr; }
+  .cta__actions { grid-template-columns: 1fr; }
   .el-row { grid-template-columns: 6rem 1fr 3.4rem; }
 }
 

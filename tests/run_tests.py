@@ -246,6 +246,16 @@ def main():
             if b.lower() in txt.lower():
                 leaks.append(f"{f}:{b}")
     check(not leaks, f"no personal identifiers in shipped files ({leaks})")
+    # Paid CTA: live Gumroad product at $2.50 (replaces the old "Coming soon · $7" placeholder)
+    prod_url = "https://mixdon3.gumroad.com/l/fablepocket-k-saju-2027-love-reading"
+    check(prod_url in html, "index.html CTA links to the live Gumroad product URL")
+    check(html.count(prod_url) == 1, f"Gumroad product URL appears once ({html.count(prod_url)})")
+    check("$2.50" in html, "index.html CTA shows the $2.50 price")
+    check("coming soon" not in low, "no 'Coming soon' copy left in index.html")
+    check("$7" not in html and "not on sale yet" not in low, "old $7 / not-on-sale copy removed from index.html")
+    check("ko-fi.com" not in low and "gumroad shop" not in low, "old shop placeholder buttons removed from index.html")
+    check(f'href="{prod_url}"' in html, "Gumroad product URL is the href of the CTA button")
+    check("Get the full reading" in html, "CTA button text invites the $2.50 purchase")
 
     print("\n[10] Privacy — address bar and share text carry no birth date / birth time")
     app_src = open(os.path.join(ROOT, "js", "app.js"), encoding="utf-8").read()
@@ -260,8 +270,8 @@ def main():
     check("location.pathname + '?'" not in app_code and "location.pathname + \"?\"" not in app_code,
           "app.js never appends a query string to the address bar")
     html2 = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    check("?v=20270102b" in html2 and "?v=20270102a" not in html2, "index.html cache-busting version bumped to 20270102b")
-    check(html2.count("?v=20270102b") == 5, "all five assets (css, lunar, saju, data, app) carry the new version")
+    check("?v=20270102c" in html2 and "?v=20270102b" not in html2, "index.html cache-busting version bumped to 20270102c")
+    check(html2.count("?v=20270102c") == 5, "all five assets (css, lunar, saju, data, app) carry the new version")
     preview = open(os.path.join(ROOT, "tests", "mobile-preview.html"), encoding="utf-8").read()
     check("?d=" not in preview, "mobile-preview.html no longer relies on a ?d= deep link")
     check("birth-date" not in preview and "KSajuForm.setBirthDate" in preview,
