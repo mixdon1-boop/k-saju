@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Your Day Master, five-element balance, 2027 Fire Sheep forecast — and the K-pop idols who share your Day Master.">
 <meta name="twitter:image" content="https://mixdon1-boop.github.io/k-saju/assets/og-image.png">
 
-<link rel="stylesheet" href="style.css?v=20270102a">
+<link rel="stylesheet" href="style.css?v=20270102b">
 <script>
   window.__kSajuErrors = [];
   window.addEventListener('error', function (e) { window.__kSajuErrors.push(String((e && e.message) || e)); });
@@ -57,8 +57,30 @@
     <form id="saju-form" novalidate>
       <div class="form-grid">
         <div class="field">
-          <label for="birth-date">Birth date (solar calendar)</label>
-          <input type="date" id="birth-date" name="birth-date" min="1900-01-01" required autocomplete="bday">
+          <label for="birth-year" id="birth-date-label">Birth date (solar calendar)</label>
+          <div class="dob-selects" role="group" aria-labelledby="birth-date-label">
+            <select id="birth-year" name="birth-year" aria-label="Birth year" autocomplete="bday-year" required>
+              <option value="" selected>Year</option>
+            </select>
+            <select id="birth-month" name="birth-month" aria-label="Birth month" autocomplete="bday-month" required>
+              <option value="" selected>Month</option>
+              <option value="1">01 (Jan)</option>
+              <option value="2">02 (Feb)</option>
+              <option value="3">03 (Mar)</option>
+              <option value="4">04 (Apr)</option>
+              <option value="5">05 (May)</option>
+              <option value="6">06 (Jun)</option>
+              <option value="7">07 (Jul)</option>
+              <option value="8">08 (Aug)</option>
+              <option value="9">09 (Sep)</option>
+              <option value="10">10 (Oct)</option>
+              <option value="11">11 (Nov)</option>
+              <option value="12">12 (Dec)</option>
+            </select>
+            <select id="birth-day" name="birth-day" aria-label="Birth day" autocomplete="bday-day" required>
+              <option value="" selected>Day</option>
+            </select>
+          </div>
         </div>
         <div class="field">
           <label for="birth-time">Birth time <span aria-hidden="true">(optional)</span></label>
@@ -115,9 +137,9 @@
   <p style="text-align:center;padding:20px;">FablePocket K-Saju needs JavaScript to calculate your chart.</p>
 </noscript>
 
-<script src="vendor/lunar.js?v=20270102a"></script>
-<script src="js/saju.js?v=20270102a"></script>
-<script src="js/data.js?v=20270102a"></script>
-<script src="js/app.js?v=20270102a"></script>
+<script src="vendor/lunar.js?v=20270102b"></script>
+<script src="js/saju.js?v=20270102b"></script>
+<script src="js/data.js?v=20270102b"></script>
+<script src="js/app.js?v=20270102b"></script>
 </body>
 </html>

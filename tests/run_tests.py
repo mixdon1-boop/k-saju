@@ -227,6 +227,15 @@ def main():
                    "for entertainment", "unofficial fan-made birth-chart match for entertainment only",
                    "not affiliated with or endorsed by any artist or agency"]:
         check(needle in low, f"index.html contains {needle}")
+    # Birthday input: Year / Month / Day selects instead of a native <input type="date">
+    check('type="date"' not in html and 'id="birth-date"' not in html, "index.html no longer uses a native date input")
+    for sid in ("birth-year", "birth-month", "birth-day"):
+        check(f'id="{sid}"' in html, f"index.html has the {sid} select")
+    month_labels = ["01 (Jan)", "02 (Feb)", "03 (Mar)", "04 (Apr)", "05 (May)", "06 (Jun)",
+                    "07 (Jul)", "08 (Aug)", "09 (Sep)", "10 (Oct)", "11 (Nov)", "12 (Dec)"]
+    check(all(f'>{lab}</option>' in html for lab in month_labels), "month select lists 01 (Jan) through 12 (Dec)")
+    check('>Year</option>' in html and '>Month</option>' in html and '>Day</option>' in html,
+          "selects start on Year / Month / Day placeholders")
     # forbidden personal identifiers must never appear in shipped files
     banned = ["이재현", "JAEHYUN", "jaehyeon", "mixdon1@gmail", "5633-4466"]
     shipped = ["index.html", "style.css", "js/app.js", "js/saju.js", "js/data.js"]
@@ -251,9 +260,12 @@ def main():
     check("location.pathname + '?'" not in app_code and "location.pathname + \"?\"" not in app_code,
           "app.js never appends a query string to the address bar")
     html2 = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    check("?v=20270102a" in html2 and "?v=20270101c" not in html2, "index.html cache-busting version bumped to 20270102a")
+    check("?v=20270102b" in html2 and "?v=20270102a" not in html2, "index.html cache-busting version bumped to 20270102b")
+    check(html2.count("?v=20270102b") == 5, "all five assets (css, lunar, saju, data, app) carry the new version")
     preview = open(os.path.join(ROOT, "tests", "mobile-preview.html"), encoding="utf-8").read()
     check("?d=" not in preview, "mobile-preview.html no longer relies on a ?d= deep link")
+    check("birth-date" not in preview and "KSajuForm.setBirthDate" in preview,
+          "mobile-preview.html fills the Year/Month/Day selects via KSajuForm.setBirthDate")
 
     # Run the real share-text builders (js/app.js) in a DOM-less quickjs sandbox.
     host = quickjs.Context()
@@ -293,6 +305,22 @@ def main():
     check(share["withTime"]["text"] == share["noTime"]["text"] and share["withTime"]["x"] == share["noTime"]["x"],
           "share text is identical with and without birth time (no time signal)")
     check("RM" in share["noTime"]["text"] or "S.Coups" in share["noTime"]["text"], "known 1990-10-13 match (辛 Day Master idol) appears in share text")
+
+    print("\n[11] Birthday selects — Year range, month lengths and leap years")
+    check("BIRTH_MIN_YEAR = 1920" in app_src and "BIRTH_BASE_MAX_YEAR = 2027" in app_src,
+          "year range constants fixed at 1920 .. 2027")
+    check("for (var y = maxYear; y >= BIRTH_MIN_YEAR; y--)" in app_src,
+          "year select is built newest-first (2027 -> 1920)")
+    check("syncDayOptions" in app_src and app_src.count("addEventListener('change', syncDayOptions)") == 2,
+          "year and month changes both re-sync the day options")
+    dim_cases = [("1990, 2", "1990", "2", 28), ("1992, 2", "1992", "2", 29),
+                 ("2000, 2", "2000", "2", 29), ("1900, 2", "1900", "2", 28),
+                 ("2027, 2", "2027", "2", 28), ("null, 2", "null", "2", 29),
+                 ("1990, 4", "1990", "4", 30), ("1990, 12", "1990", "12", 31),
+                 ("null, null", "null", "null", 31)]
+    for label, y, m, want in dim_cases:
+        got = host.eval(f"KSajuForm.daysInMonth({y}, {m})")
+        check(got == want, f"daysInMonth({label}) = {want} (got {got})")
 
     print(f"\nRESULT: {PASS} passed, {FAIL} failed")
     return 0 if FAIL == 0 else 1

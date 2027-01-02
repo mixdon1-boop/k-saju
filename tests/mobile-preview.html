@@ -30,7 +30,7 @@
         var doc = this.contentDocument;
         var win = this.contentWindow;
         doc.documentElement.style.scrollBehavior = 'auto';
-        doc.getElementById('birth-date').value = '1995-10-13';
+        win.KSajuForm.setBirthDate('1995-10-13');
         var noTime = doc.getElementById('no-time');
         noTime.checked = true;
         noTime.dispatchEvent(new win.Event('change'));

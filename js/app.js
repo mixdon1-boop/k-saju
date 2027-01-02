@@ -60,6 +60,88 @@
     return MONTHS[mo - 1] + ' ' + d + ', ' + y;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Birthday selects (Year / Month / Day)                              */
+  /* ------------------------------------------------------------------ */
+
+  var BIRTH_MIN_YEAR = 1920;
+  var BIRTH_BASE_MAX_YEAR = 2027;
+
+  function daysInMonth(year, month) {
+    if (!month || month < 1 || month > 12) { return 31; }
+    if (month === 2) {
+      // With no year picked yet, treat February as a leap year so the 29th stays
+      // selectable; choosing a non-leap year afterwards clamps the day to the 28th.
+      var y = year || 2000;
+      var leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      return leap ? 29 : 28;
+    }
+    return (month === 4 || month === 6 || month === 9 || month === 11) ? 30 : 31;
+  }
+
+  function resetSelect(sel, placeholder) {
+    while (sel.firstChild) { sel.removeChild(sel.firstChild); }
+    var ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = placeholder;
+    sel.appendChild(ph);
+  }
+
+  function fillYearOptions() {
+    var sel = $('birth-year');
+    var prev = sel.value;
+    resetSelect(sel, 'Year');
+    var maxYear = Math.max(BIRTH_BASE_MAX_YEAR, new Date().getFullYear());
+    // Newest year first (2027 -> 1920) so a 20s-30s visitor reaches the 1990s in a flick.
+    for (var y = maxYear; y >= BIRTH_MIN_YEAR; y--) {
+      var opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      sel.appendChild(opt);
+    }
+    sel.value = prev || '';
+  }
+
+  function fillDayOptions(maxDay) {
+    var sel = $('birth-day');
+    var prev = parseInt(sel.value, 10) || 0;
+    if (prev > maxDay) { prev = maxDay; }
+    resetSelect(sel, 'Day');
+    for (var d = 1; d <= maxDay; d++) {
+      var opt = document.createElement('option');
+      opt.value = String(d);
+      opt.textContent = String(d);
+      sel.appendChild(opt);
+    }
+    sel.value = prev ? String(prev) : '';
+  }
+
+  function syncDayOptions() {
+    var y = parseInt($('birth-year').value, 10) || null;
+    var m = parseInt($('birth-month').value, 10) || null;
+    fillDayOptions(daysInMonth(y, m));
+  }
+
+  function getBirthDate() {
+    var y = $('birth-year').value;
+    var m = $('birth-month').value;
+    var d = $('birth-day').value;
+    if (!y || !m || !d) { return ''; }
+    return y + '-' + pad2(parseInt(m, 10)) + '-' + pad2(parseInt(d, 10));
+  }
+
+  function setBirthDate(dateStr) {
+    var p = parseDateStr(dateStr);
+    if (!p) { return false; }
+    var yearSel = $('birth-year');
+    yearSel.value = String(p.year);
+    if (yearSel.value !== String(p.year)) { return false; }
+    $('birth-month').value = String(p.month);
+    fillDayOptions(daysInMonth(p.year, p.month));
+    $('birth-day').value = String(p.day);
+    return $('birth-day').value === String(p.day);
+  }
+
   function dotDate(str) {
     return String(str).replace(/-/g, '.');
   }
@@ -471,14 +553,18 @@
       history.replaceState(null, '', window.location.pathname);
     }
 
-    var dateInput = $('birth-date');
+    var yearSel = $('birth-year');
+    var monthSel = $('birth-month');
+    var daySel = $('birth-day');
     var timeInput = $('birth-time');
     var noTime = $('no-time');
     var form = $('saju-form');
 
-    // Local today as max date
-    var now = new Date();
-    dateInput.max = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+    fillYearOptions();
+    syncDayOptions();
+
+    yearSel.addEventListener('change', syncDayOptions);
+    monthSel.addEventListener('change', syncDayOptions);
 
     noTime.addEventListener('change', function () {
       timeInput.disabled = noTime.checked;
@@ -487,13 +573,18 @@
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var dateStr = dateInput.value;
+      var dateStr = getBirthDate();
+      if (!dateStr) {
+        showError('Please choose your birth year, month and day.');
+        (!yearSel.value ? yearSel : (!monthSel.value ? monthSel : daySel)).focus();
+        return;
+      }
       var timeStr = (!noTime.checked && timeInput.value) ? timeInput.value : null;
       runRead(dateStr, timeStr, { scroll: true });
     });
 
     $('sample-btn').addEventListener('click', function () {
-      dateInput.value = '1995-10-13';
+      setBirthDate('1995-10-13');
       noTime.checked = false;
       timeInput.disabled = false;
       timeInput.value = '';
@@ -506,6 +597,13 @@
 
   // Pure share-text builders exposed for the test suite (no DOM needed).
   window.KSajuShare = { buildShareText: buildShareText, buildXText: buildXText, siteBase: SITE_BASE };
+  // Birthday select helpers (daysInMonth is pure; the rest need the page DOM).
+  window.KSajuForm = {
+    daysInMonth: daysInMonth,
+    getBirthDate: getBirthDate,
+    setBirthDate: setBirthDate,
+    syncDayOptions: syncDayOptions
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
