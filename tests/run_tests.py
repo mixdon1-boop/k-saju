@@ -220,7 +220,7 @@ def main():
     bad_dates = [i["birth"] for i in idols if not (1980 <= int(i["birth"][:4]) <= 2012)]
     check(not bad_dates, "all idol birth years within 1980-2012")
 
-    print("\n[9] Deep-link / formatting helpers baked into the page")
+    print("\n[9] Page shell / formatting helpers baked into the page")
     html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     low = html.lower()
     for needle in ["assets/og-image.png", "vendor/lunar.js", "js/saju.js", "js/data.js", "js/app.js",
@@ -237,6 +237,62 @@ def main():
             if b.lower() in txt.lower():
                 leaks.append(f"{f}:{b}")
     check(not leaks, f"no personal identifiers in shipped files ({leaks})")
+
+    print("\n[10] Privacy — address bar and share text carry no birth date / birth time")
+    app_src = open(os.path.join(ROOT, "js", "app.js"), encoding="utf-8").read()
+    app_code = "\n".join(line.split("//", 1)[0] for line in app_src.splitlines())
+    # No code path may write birth data into a URL, and incoming query strings are never read.
+    check("?d=" not in app_code and "&t=" not in app_code and "?t=" not in app_code, "app.js has no ?d= / ?t= URL builder")
+    check("URLSearchParams" not in app_code and "location.search" not in app_code.replace("(location.search || location.hash)", ""),
+          "app.js no longer parses URL query parameters (only wipes a dirty address bar)")
+    check("history.pushState" not in app_code, "app.js never pushes URL history entries")
+    check(app_src.count("history.replaceState(null, '', window.location.pathname)") >= 2,
+          "app.js cleans the address bar on load and after every reading")
+    check("location.pathname + '?'" not in app_code and "location.pathname + \"?\"" not in app_code,
+          "app.js never appends a query string to the address bar")
+    html2 = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    check("?v=20270102a" in html2 and "?v=20270101c" not in html2, "index.html cache-busting version bumped to 20270102a")
+    preview = open(os.path.join(ROOT, "tests", "mobile-preview.html"), encoding="utf-8").read()
+    check("?d=" not in preview, "mobile-preview.html no longer relies on a ?d= deep link")
+
+    # Run the real share-text builders (js/app.js) in a DOM-less quickjs sandbox.
+    host = quickjs.Context()
+    host.eval(open(os.path.join(ROOT, "vendor", "lunar.js"), encoding="utf-8").read())
+    host.eval(open(os.path.join(ROOT, "js", "saju.js"), encoding="utf-8").read())
+    host.eval(open(os.path.join(ROOT, "js", "data.js"), encoding="utf-8").read())
+    host.eval("var window = globalThis; var document = { readyState: 'loading', addEventListener: function () {} };")
+    host.eval(app_src)
+    share = json.loads(host.eval("""
+      (function(){
+        function run(chart){
+          return { text: KSajuShare.buildShareText(chart), x: KSajuShare.buildXText(chart) };
+        }
+        return JSON.stringify({
+          withTime: run(Saju.computeChart({year:1990,month:10,day:13,hour:14,minute:30})),
+          noTime: run(Saju.computeChart({year:1990,month:10,day:13,hour:null,minute:null})),
+          siteBase: KSajuShare.siteBase
+        });
+      })()
+    """))
+    base = "https://mixdon1-boop.github.io/k-saju/"
+    check(share["siteBase"] == base, f"share site base is the clean app URL ({share['siteBase']})")
+    for label in ("withTime", "noTime"):
+        text = share[label]["text"]
+        xtext = share[label]["x"]
+        both = text + "\n" + xtext
+        check(base in text, f"{label}: copy text ends with the clean app URL, no query string")
+        check("?" not in text and "?" not in xtext, f"{label}: no '?' / query string in share text or X text")
+        leaked = [t for t in ["1990", "10-13", "10.13", "October", "14:30", "1430", "14"] if t in both]
+        check(not leaked, f"{label}: no birth date or birth time in share text ({leaked})")
+        check(not any(t in both for t in ["Day Pillar:", "Five elements", "2027 Fire Sheep", "Horse", "birth time N/A"]),
+              f"{label}: share text drops Day Pillar / elements / zodiac / year lines")
+        dm = chart(host, 1990, 10, 13, 14 if label == "withTime" else None, 30 if label == "withTime" else None)["dayMaster"]
+        check(f"Day Master: {dm['hanja']} {dm['roman']} ({dm['label']})" in text, f"{label}: Day Master line present ({dm['hanja']} {dm['roman']})")
+        check(f"Day Master is {dm['hanja']} {dm['roman']} ({dm['label']})" in xtext, f"{label}: X text carries the Day Master ({dm['hanja']} {dm['roman']})")
+        check("matches" in text and "matches" in xtext, f"{label}: idol match result present in share and X text")
+    check(share["withTime"]["text"] == share["noTime"]["text"] and share["withTime"]["x"] == share["noTime"]["x"],
+          "share text is identical with and without birth time (no time signal)")
+    check("RM" in share["noTime"]["text"] or "S.Coups" in share["noTime"]["text"], "known 1990-10-13 match (辛 Day Master idol) appears in share text")
 
     print(f"\nRESULT: {PASS} passed, {FAIL} failed")
     return 0 if FAIL == 0 else 1

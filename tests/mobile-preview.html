@@ -18,16 +18,23 @@
       <div class="cap">Landing — 390 × 844</div>
     </div>
     <div>
-      <div class="phone"><iframe id="fr-result" src="../index.html?d=1995-10-13" title="Result page at 390px width"></iframe></div>
-      <div class="cap">Result (1995-10-13) — 390 × 844</div>
+      <div class="phone"><iframe id="fr-result" src="../index.html" title="Result page at 390px width"></iframe></div>
+      <div class="cap">Result (sample birthday) — 390 × 844</div>
     </div>
   </div>
   <script>
-    // QA helper only: bring the result card into the 390px frame (same-origin iframe).
+    // QA helper only (same-origin iframe). The app no longer reads birth data from the URL,
+    // so fill the form in the frame and submit it like a visitor would, then bring the result card into view.
     document.getElementById('fr-result').addEventListener('load', function () {
       try {
         var doc = this.contentDocument;
+        var win = this.contentWindow;
         doc.documentElement.style.scrollBehavior = 'auto';
+        doc.getElementById('birth-date').value = '1995-10-13';
+        var noTime = doc.getElementById('no-time');
+        noTime.checked = true;
+        noTime.dispatchEvent(new win.Event('change'));
+        doc.getElementById('saju-form').dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
         var target = doc.getElementById('result');
         if (target) { target.scrollIntoView(); }
       } catch (e) {}

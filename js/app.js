@@ -15,8 +15,6 @@
 
   var state = {
     chart: null,
-    dateStr: '',
-    timeStr: null,
     copyText: '',
     xText: '',
     shareUrl: SITE_BASE
@@ -311,28 +309,25 @@
       '</section>';
   }
 
+  /* Share text carries ONLY the Day Master, the K-pop idol match result and the clean app URL.
+     Birth date, birth time, age, birth year, zodiac animal and Day Pillar are left out on purpose. */
   function buildShareText(chart) {
     var dm = chart.dayMaster;
     var data = KSAJU_DATA.dayMasters[dm.hanja];
     var matches = findIdolMatches(chart);
     var top = matches.exact[0] || matches.others[0] || matches.all[0];
-    var el = chart.elements;
-    var elLine = el.order.map(function (k) { return Saju.ELEMENT_META[k].roman + ' ' + el.percents[k] + '%'; }).join(' · ');
     var lines = [];
     lines.push('✨ My FablePocket K-Saju ✨');
     lines.push('Day Master: ' + dm.hanja + ' ' + dm.roman + ' (' + dm.label + ') — ' + data.title + ' ' + data.emoji);
-    lines.push('Day Pillar: ' + chart.dayPillar + ' (' + chart.dayPillarRoman + ' · ' + chart.pillars.day.branchInfo.animal + ')');
-    lines.push('Five elements: ' + elLine);
-    lines.push('2027 Fire Sheep (丁未): ' + data.year2027.hanja + ' ' + data.year2027.tenGod + ' — ' + data.year2027.theme);
     if (top) {
       lines.push('My K-Saju Day Master matches ' + top.name + ' (' + top.group + ')!');
       var rest = matches.all.filter(function (i) { return i.name !== top.name; }).map(function (i) { return i.name + ' (' + i.group + ')'; });
       if (rest.length) { lines.push('Also sharing my Day Master: ' + rest.join(', ')); }
       if (matches.exact.length) {
-        lines.push('✦ Exact Day-Pillar twin (' + chart.dayPillar + '): ' + matches.exact.map(function (i) { return i.name + ' (' + i.group + ')'; }).join(', '));
+        lines.push('✦ Exact Day-Pillar twin: ' + matches.exact.map(function (i) { return i.name + ' (' + i.group + ')'; }).join(', '));
       }
     }
-    lines.push('Get your free K-Saju reading → ' + state.shareUrl);
+    lines.push('Get your free K-Saju reading → ' + SITE_BASE);
     return lines.join('\n');
   }
 
@@ -342,8 +337,8 @@
     var matches = findIdolMatches(chart);
     var top = matches.exact[0] || matches.others[0] || matches.all[0];
     var t = 'My K-Saju Day Master is ' + dm.hanja + ' ' + dm.roman + ' (' + dm.label + ') — ' + data.title + ' ' + data.emoji + '\n';
-    if (top) { t += 'My K-Saju Day Master matches ' + top.name + ' (' + top.group + ')!' + (matches.exact.length ? ' ✦ Same Day Pillar too!' : '') + '\n'; }
-    t += '2027 Fire Sheep theme: ' + data.year2027.tenGod + ' (' + data.year2027.hanja + ')\nFind your K-pop twin 👇';
+    if (top) { t += 'My K-Saju Day Master matches ' + top.name + ' (' + top.group + ')!' + (matches.exact.length ? ' ✦ Exact Day-Pillar twin!' : '') + '\n'; }
+    t += 'Find your K-pop twin 👇';
     return t;
   }
 
@@ -351,8 +346,8 @@
     var dm = chart.dayMaster;
     var dateObj = chart.input;
     state.chart = chart;
-    state.timeStr = chart.input.hasTime ? pad2(chart.input.hour) + ':' + pad2(chart.input.minute) : null;
-    state.shareUrl = SITE_BASE + '?d=' + state.dateStr + (state.timeStr ? '&t=' + state.timeStr.replace(':', '') : '');
+    // The share link is always the clean app address — no birth date or time in any URL.
+    state.shareUrl = SITE_BASE;
     state.copyText = buildShareText(chart);
     state.xText = buildXText(chart);
     window.__kSajuShare = { copyText: state.copyText, xText: state.xText, url: state.shareUrl };
@@ -447,7 +442,6 @@
     if (Date.UTC(d.year, d.month - 1, d.day) > todayUtc) { showError('Birth date can’t be in the future.'); return; }
     var t = timeStr ? parseTimeStr(timeStr) : null;
     showError('');
-    state.dateStr = dateStr;
 
     var chart;
     try {
@@ -460,8 +454,9 @@
     chart.solarDate = dateStr;
     renderResult(chart);
 
-    if (opts.updateUrl !== false && window.history && history.replaceState) {
-      history.replaceState(null, '', location.pathname + '?' + state.shareUrl.split('?')[1]);
+    if (window.history && history.replaceState) {
+      // Keep the address bar clean: strip any query string or hash.
+      history.replaceState(null, '', window.location.pathname);
     }
     if (opts.scroll !== false) {
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -470,6 +465,12 @@
   }
 
   function init() {
+    // Privacy guard: if the page was opened with anything after the path (for example a legacy
+    // ?d=YYYY-MM-DD&t=HHMM link), wipe it immediately. Such links are no longer read.
+    if (window.history && history.replaceState && (location.search || location.hash)) {
+      history.replaceState(null, '', window.location.pathname);
+    }
+
     var dateInput = $('birth-date');
     var timeInput = $('birth-time');
     var noTime = $('no-time');
@@ -501,23 +502,10 @@
 
     // Warm the idol cache (also validates the engine on load)
     try { getIdolPool(); } catch (err) { if (window.console) { console.error(err); } }
-
-    // Deep link: ?d=YYYY-MM-DD&t=HHMM
-    var qs = new URLSearchParams(location.search);
-    var qd = qs.get('d');
-    var qt = qs.get('t');
-    if (qd && parseDateStr(qd)) {
-      dateInput.value = qd;
-      var ts = null;
-      if (qt && /^\d{3,4}$/.test(qt)) {
-        var norm = qt.length === 3 ? '0' + qt : qt;
-        ts = norm.slice(0, 2) + ':' + norm.slice(2);
-        if (parseTimeStr(ts)) { timeInput.value = ts; timeInput.disabled = false; noTime.checked = false; }
-        else { ts = null; }
-      }
-      runRead(qd, ts, { scroll: false, updateUrl: false });
-    }
   }
+
+  // Pure share-text builders exposed for the test suite (no DOM needed).
+  window.KSajuShare = { buildShareText: buildShareText, buildXText: buildXText, siteBase: SITE_BASE };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
